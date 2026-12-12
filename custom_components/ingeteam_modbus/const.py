@@ -5,6 +5,7 @@ DEFAULT_NAME = "ingeteam"
 DEFAULT_PORT = 502
 DEFAULT_MODBUS_ADDRESS = 1
 ATTR_MANUFACTURER = "Ingeteam"
+ATTR_MODEL = "1Play TL M"
 CONF_MODBUS_ADDRESS = "modbus_address"
 
 # Socket timeout. It stays below the shortest block interval so a slow read
@@ -199,6 +200,59 @@ TEXT_SENSOR_KEYS = frozenset(
         "di_3_status",
     }
 )
+
+# Data keys of the values that describe the health of the device rather than
+# what it is producing or consuming.
+DIAGNOSTIC_KEYS = frozenset(
+    {
+        "positive_isolation_resistance",
+        "negative_isolation_resistance",
+        "dc_bus_voltage",
+        "battery_bms_alarm",
+        "battery_bms_alarms",
+        "battery_bms_flags",
+        "battery_bms_flags_text",
+        "battery_bms_warnings",
+        "battery_bms_errors",
+        "battery_bms_faults",
+        "battery_bms_protections",
+        "do_1_status",
+        "do_2_status",
+        "di_drm_status",
+        "di_2_status",
+        "di_3_status",
+    }
+)
+
+# Decimals shown by default, by unit code. They follow the resolution of the
+# registers; DISPLAY_PRECISION_BY_KEY covers the ones that differ from their unit.
+DISPLAY_PRECISION_BY_UNIT = {
+    "A": 2,
+    "mA": 1,
+    "V": 1,
+    "W": 0,
+    "Var": 0,
+    "Hz": 2,
+    "C": 1,
+    "B": 0,
+    "%": 0,
+    "kOhm": 0,
+    "s": 0,
+    "h": 0,
+}
+
+DISPLAY_PRECISION_BY_KEY = {
+    "pv1_voltage": 0,
+    "pv2_voltage": 0,
+    "cl_voltage": 0,
+    "im_voltage": 0,
+    "em_voltage": 0,
+    "dc_bus_voltage": 0,
+    "em_freq": 1,
+    "ap_reduction_ratio": 1,
+    "power_factor": 3,
+    "im_power_factor": 3,
+}
 
 BOOLEAN_STATUS = {
     0: "Off",

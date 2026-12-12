@@ -2,7 +2,7 @@
 import inspect
 import logging
 from datetime import timedelta
-from typing import Any, Dict, Optional
+from typing import Any, Optional
 
 from homeassistant.components.integration.const import METHOD_TRAPEZOIDAL
 from homeassistant.components.integration.sensor import IntegrationSensor
@@ -12,6 +12,7 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.const import (
+    CONF_HOST,
     CONF_NAME,
     PERCENTAGE,
     UnitOfElectricCurrent,
@@ -22,14 +23,20 @@ from homeassistant.const import (
     UnitOfReactivePower,
     UnitOfTemperature,
     UnitOfTime,
+    EntityCategory,
 )
 from homeassistant.core import callback
 from homeassistant.helpers import entity_platform
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.event import async_track_entity_registry_updated_event
 
 from .const import (
     ATTR_MANUFACTURER,
+    ATTR_MODEL,
+    DIAGNOSTIC_KEYS,
+    DISPLAY_PRECISION_BY_KEY,
+    DISPLAY_PRECISION_BY_UNIT,
     BATTERY_SENSOR_TYPES,
     DOMAIN,
     INVERTER_SENSOR_TYPES,
@@ -69,11 +76,15 @@ async def async_setup_entry(hass, entry, async_add_entities):
     hub_name = entry.data[CONF_NAME]
     hub = entry.runtime_data
 
-    device_info = {
-        "identifiers": {(DOMAIN, hub_name)},
-        "name": hub_name,
-        "manufacturer": ATTR_MANUFACTURER,
-    }
+    host = entry.data[CONF_HOST]
+    device_info = DeviceInfo(
+        identifiers={(DOMAIN, hub_name)},
+        name=hub_name,
+        manufacturer=ATTR_MANUFACTURER,
+        model=ATTR_MODEL,
+        # The inverter's own web dashboard. IPv6 literals need brackets.
+        configuration_url=f"http://[{host}]" if ":" in host else f"http://{host}",
+    )
 
     # Every table is built unconditionally: the register blocks are fixed, so
     # the data is read anyway and hiding the entities would gain nothing.
@@ -153,7 +164,7 @@ class CalculatedEnergySensor(IntegrationSensor):
         name: str | None,
         source_entity: str,
         unique_id: str | None,
-        device_info: Optional[Dict[str, Any]] = None,
+        device_info: DeviceInfo | None = None,
         icon: str | None = None,
         integration_method: str = METHOD_TRAPEZOIDAL,
         max_sub_interval: timedelta | None = MAX_SUB_INTERVAL,
@@ -212,6 +223,11 @@ class IngeteamSensor(SensorEntity):
         self._attr_native_unit_of_measurement = native_unit
         self._attr_device_class = device_class
         self._attr_state_class = self._state_class_for(key, device_class)
+        self._attr_suggested_display_precision = DISPLAY_PRECISION_BY_KEY.get(
+            key, DISPLAY_PRECISION_BY_UNIT.get(unit)
+        )
+        if key in DIAGNOSTIC_KEYS:
+            self._attr_entity_category = EntityCategory.DIAGNOSTIC
 
     @staticmethod
     def _state_class_for(key, device_class):
