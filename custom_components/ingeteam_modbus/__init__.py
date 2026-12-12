@@ -28,7 +28,9 @@ from .const import (
     INVERTER_STATUS,
     BATTERY_STATUS,
     BATTERY_BMS_ALARMS,
+    BATTERY_BMS_FLAGS,
     BATTERY_LIMITATION_REASONS,
+    REACTIVE_SETPOINT_TYPES,
     AP_REDUCTION_REASONS,
 )
 
@@ -269,24 +271,45 @@ class IngeteamModbusHub:
         return value
 
     @staticmethod
-    def _u32_from_words_le(registers, start_index: int) -> int:
+    def _u32_from_words(registers, start_index: int) -> int:
+        """Combine two consecutive registers into a UINT32, high word first.
+
+        On the 1Play TL M the first register of a 32 bit pair (30007, 30011)
+        holds the high word.
         """
-        Combina dos registros de 16 bits en un uint32.
-        Orden de palabras 'little' (wordorder LITTLE): low word primero.
-        Cada palabra mantiene su endianness de bytes (como en BIG del decoder original),
-        por lo que basta con desplazar 16 bits la palabra alta.
-        """
-        low = registers[start_index]
-        high = registers[start_index + 1]
+        high = registers[start_index]
+        low = registers[start_index + 1]
         return (high << 16) | low
 
     @staticmethod
-    def _decode_bms_alarms(mask: int) -> str:
-        """Decode the BMS alarm bit mask into a readable list."""
-        active = [name for bit, name in BATTERY_BMS_ALARMS.items() if mask & (1 << bit)]
+    def _signed_cos(raw: int, reactive_power: int) -> float:
+        """Cos(phi) is sent as an absolute value x1000 (notes 5 and 6).
+
+        The sign is the one of the reactive power: positive when the current
+        lags the voltage, negative when it leads it.
+        """
+        value = abs(IngeteamModbusHub._decode_signed(raw)) / 1000.0
+        if reactive_power < 0 and value:
+            return -value
+        return value
+
+    @staticmethod
+    def _hex16(value: int) -> str:
+        """Manufacturer defined BMS codes are shown in hexadecimal (note 11)."""
+        return f"0x{value:04X}"
+
+    @staticmethod
+    def _decode_bit_mask(mask: int, names: Dict[int, str], empty: str) -> str:
+        """Decode a bit mask into a readable list of the active bit names."""
+        active = [name for bit, name in names.items() if mask & (1 << bit)]
         if not active:
-            return "No alarm"
+            return empty
         return ", ".join(active)
+
+    @classmethod
+    def _decode_bms_alarms(cls, mask: int) -> str:
+        """Decode the BMS alarm bit mask into a readable list."""
+        return cls._decode_bit_mask(mask, BATTERY_BMS_ALARMS, "No alarm")
 
     # -------------------------
     # Lectura por bloques
@@ -364,9 +387,9 @@ class IngeteamModbusHub:
             return registers[index - base]
 
         return {
-            "total_operation_time": self._u32_from_words_le(registers, 6 - base),
+            "total_operation_time": self._u32_from_words(registers, 6 - base),
             "stop_code": at(9),
-            "alarm_code": self._u32_from_words_le(registers, 10 - base),
+            "alarm_code": self._u32_from_words(registers, 10 - base),
         }
 
     def _decode_state(self, registers) -> Dict[str, Any]:
@@ -386,6 +409,8 @@ class IngeteamModbusHub:
             "waiting_time": at(16),
             "battery_voltage": at(17) / 10.0,
             "battery_current": self._decode_signed(at(18)) / 100.0,
+            # Net battery power: positive = discharging, negative = charging.
+            "battery_power": battery_power,
             "battery_discharging_power": max(0, battery_power),
             "battery_charging_power": max(0, -battery_power),
             "battery_state_of_charge": at(20),
@@ -420,16 +445,21 @@ class IngeteamModbusHub:
             return registers[index - base]
 
         ap_reason_code = at(41)
+        setpoint_code = at(42)
+        reactive_power = self._decode_signed(at(38))
+        im_reactive_power = self._decode_signed(at(52))
 
         return {
             "active_power": self._decode_signed(at(37)),
-            "reactive_power": self._decode_signed(at(38)),
-            "power_factor": self._decode_signed(at(39)) / 1000.0,
+            "reactive_power": reactive_power,
+            "power_factor": self._signed_cos(at(39), reactive_power),
             "ap_reduction_ratio": at(40) / 10.0,
             "ap_reduction_reason": AP_REDUCTION_REASONS.get(
                 ap_reason_code, f"Unknown ({ap_reason_code})"
             ),
-            "reactive_setpoint_type": at(42),
+            "reactive_setpoint_type": REACTIVE_SETPOINT_TYPES.get(
+                setpoint_code, f"Unknown ({setpoint_code})"
+            ),
             "cl_voltage": at(43),
             "cl_current": at(44) / 100.0,
             "cl_freq": at(45) / 100.0,
@@ -439,8 +469,8 @@ class IngeteamModbusHub:
             "im_current": at(49) / 100.0,
             "im_freq": at(50) / 100.0,
             "im_active_power": self._decode_signed(at(51)),
-            "im_reactive_power": self._decode_signed(at(52)),
-            "im_power_factor": self._decode_signed(at(53)) / 1000.0,
+            "im_reactive_power": im_reactive_power,
+            "im_power_factor": self._signed_cos(at(53), im_reactive_power),
         }
 
     def _decode_diagnostics(self, registers) -> Dict[str, Any]:
@@ -452,8 +482,6 @@ class IngeteamModbusHub:
 
         return {
             "dc_bus_voltage": at(54),
-            "temp_mod_1": self._decode_signed(at(55)) / 10.0,
-            "temp_mod_2": self._decode_signed(at(56)) / 10.0,
             "temp_pcb": self._decode_signed(at(57)) / 10.0,
             "positive_isolation_resistance": at(59),
             "negative_isolation_resistance": at(60),
@@ -464,6 +492,9 @@ class IngeteamModbusHub:
             "di_2_status": BOOLEAN_STATUS.get(at(65), "Unknown"),
             "di_3_status": BOOLEAN_STATUS.get(at(66), "Unknown"),
             "battery_bms_flags": at(68),
+            "battery_bms_flags_text": self._decode_bit_mask(
+                at(68), BATTERY_BMS_FLAGS, "No flags"
+            ),
         }
 
     def _decode_grid(self, registers) -> Dict[str, Any]:
@@ -479,12 +510,15 @@ class IngeteamModbusHub:
         return {
             "em_voltage": at(69),
             "em_freq": at(70) / 10.0,
+            # Net grid power: positive = importing, negative = exporting.
+            "grid_power": grid_power,
             "em_active_power": max(0, grid_power),
             "em_active_power_returned": max(0, -grid_power),
             "em_reactive_power": self._decode_signed(at(72)),
-            "battery_bms_warnings": at(73),
-            "battery_bms_errors": at(74),
-            "battery_bms_faults": at(75),
+            "battery_bms_warnings": self._hex16(at(73)),
+            "battery_bms_errors": self._hex16(at(74)),
+            "battery_bms_faults": self._hex16(at(75)),
+            "battery_bms_protections": self._hex16(at(76)),
             "battery_charge_limitation_reason": BATTERY_LIMITATION_REASONS.get(
                 batt_charge_limit_code, f"Unknown ({batt_charge_limit_code})"
             ),

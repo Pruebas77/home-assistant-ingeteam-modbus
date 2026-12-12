@@ -100,8 +100,6 @@ INVERTER_SENSOR_TYPES = {
     "IM_Reactive_Power": ["Internal Reactive Power", "im_reactive_power", "Var", None],
     "IM_Power_Factor": ["Internal Power Factor Cosφ", "im_power_factor", None, None],
     "DC_Bus_Voltage": ["DC Bus Voltage", "dc_bus_voltage", "V", None],
-    "Temperature_Mod_1": ["Temperature Module 1", "temp_mod_1", "C", None],
-    "Temperature_Mod_2": ["Temperature Module 2", "temp_mod_2", "C", None],
     "Internal_Temperature": ["Internal Temperature", "temp_pcb", "C", None],
     "Positive_Isolation_Resistance": ["Positive Isolation Resistance", "positive_isolation_resistance", "kOhm", None],
     "Negative_Isolation_Resistance": ["Negative Isolation Resistance", "negative_isolation_resistance", "kOhm", None],
@@ -116,6 +114,7 @@ INVERTER_SENSOR_TYPES = {
 METER_SENSOR_TYPES = {
     "EM_Voltage": ["External Meter AC Voltage", "em_voltage", "V", "mdi:sine-wave"],
     "EM_Frequency": ["External Meter AC Frequency", "em_freq", "Hz", None],
+    "EM_Grid_Power": ["External Meter AC Grid Power", "grid_power", "W", "mdi:transmission-tower"],
     "EM_Active_Power": ["External Meter AC Active Power", "em_active_power", "W", None],
     "EM_Active_Energy": ["External Meter AC Active Energy", "em_active_energy", "kWh", None, "external_meter_ac_active_power"],
     "EM_Active_Power_Returned": ["External Meter AC Active Power Returned", "em_active_power_returned", "W", None],
@@ -147,6 +146,7 @@ PV_FIELD_SENSOR_TYPES = {
 BATTERY_SENSOR_TYPES = {
     "Battery_Voltage": ["Battery Voltage", "battery_voltage", "V", None],
     "Battery_Current": ["Battery Current", "battery_current", "A", "mdi:current-dc"],
+    "Battery_Power": ["Battery Power", "battery_power", "W", "mdi:battery-charging"],
     "Battery_Charging_Power": ["Battery Charging Power", "battery_charging_power", "W", "mdi:battery-charging-100"],
     "Battery_Charging_Energy": ["Battery Charging Energy", "battery_charging_energy", "kWh", "mdi:battery-charging-100", "battery_charging_power"],
     "Battery_Discharging_Power": ["Battery Discharging Power", "battery_discharging_power", "W", "mdi:battery-charging-100"],
@@ -162,9 +162,11 @@ BATTERY_SENSOR_TYPES = {
     "Battery_BMS_Alarm": ["Battery BMS Alarm", "battery_bms_alarm", None, None],
     "Battery_BMS_Alarms": ["Battery BMS Alarms", "battery_bms_alarms", None, None],
     "Battery_BMS_Flags": ["Battery BMS Flags", "battery_bms_flags", None, None],
+    "Battery_BMS_Flags_Text": ["Battery BMS Flags Description", "battery_bms_flags_text", None, None],
     "Battery_BMS_Warnings": ["Battery BMS Warnings", "battery_bms_warnings", None, None],
     "Battery_BMS_Errors": ["Battery BMS Errors", "battery_bms_errors", None, None],
     "Battery_BMS_Faults": ["Battery BMS Faults", "battery_bms_faults", None, None],
+    "Battery_BMS_Protections": ["Battery BMS Protections", "battery_bms_protections", None, None],
     "Battery_Charge_Limitation": ["Battery Charge Limitation Reason", "battery_charge_limitation_reason", None, None],
     "Battery_Discharch_Limitation": ["Battery Discharge Limitation Reason", "battery_discharge_limitation_reason", None, None],
     "Battery_Voltage_Internal": ["Battery Voltage Internal Sensor", "battery_voltage_internal", "V", None],
@@ -181,6 +183,12 @@ TEXT_SENSOR_KEYS = frozenset(
         "status",
         "battery_status",
         "battery_bms_alarms",
+        "battery_bms_flags_text",
+        "battery_bms_warnings",
+        "battery_bms_errors",
+        "battery_bms_faults",
+        "battery_bms_protections",
+        "reactive_setpoint_type",
         "battery_charge_limitation_reason",
         "battery_discharge_limitation_reason",
         "ap_reduction_reason",
@@ -236,6 +244,25 @@ BATTERY_BMS_ALARMS = {
     6: "Cell Imbalance",
     7: "High Current Discharge",
     8: "System BMS Error",
+}
+
+# Bit index -> flag name. Register 30069 is a bit mask (note 10 of the
+# register map, rev. _I added bit 4).
+BATTERY_BMS_FLAGS = {
+    0: "Stop Charge",
+    1: "Stop Discharge",
+    2: "Forced Charge (BMS)",
+    3: "Calibration Needed",
+    4: "Forced Charge (SOC)",
+}
+
+# Register 30043, note 8 of the register map.
+REACTIVE_SETPOINT_TYPES = {
+    0: "Cos(φ) Configuration",
+    1: "Qac Communication",
+    2: "Cos(φ) Communication",
+    3: "Qac vs Vac Algorithm",
+    4: "Cos(φ) vs Pac Algorithm",
 }
 
 BATTERY_LIMITATION_REASONS = {
