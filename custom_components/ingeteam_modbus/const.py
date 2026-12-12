@@ -254,37 +254,39 @@ DISPLAY_PRECISION_BY_KEY = {
     "im_power_factor": 3,
 }
 
+# The tables below map register values to state keys, not to text: the text for
+# each language lives in translations/, under the sensor's data key.
 BOOLEAN_STATUS = {
     0: "Off",
     1: "On"
 }
 
 INVERTER_STATUS = {
-    0: "Inverter Stopped",
-    1: "Starting",
-    2: "Off-grid",
-    3: "On-grid",
-    4: "On-grid (Standby Battery)",
-    5: "Waiting to connect to Grid",
-    6: "Critical Loads Bypassed to Grid",
-    7: "Emergency Charge from PV",
-    8: "Emergency Charge from Grid",
-    9: "Inverter Locked waiting for Reset",
-    10: "Error Mode"
+    0: "stopped",
+    1: "starting",
+    2: "off_grid",
+    3: "on_grid",
+    4: "on_grid_standby_battery",
+    5: "waiting_grid",
+    6: "critical_loads_bypassed",
+    7: "emergency_charge_pv",
+    8: "emergency_charge_grid",
+    9: "locked_waiting_reset",
+    10: "error",
 }
 
 BATTERY_STATUS = {
-    0: "Standby",
-    1: "Discharging",
-    2: "Constant Current Charging",
-    3: "Constant Voltage Charging",
-    4: "Floating",
-    5: "Equalizing",
-    6: "Error Communication with BMS",
-    7: "No Configured",
-    8: "Capacity Calibration (Step 1)",
-    9: "Capacity Calibration (Step 2)",
-    10: "Standby Manual"
+    0: "standby",
+    1: "discharging",
+    2: "constant_current_charging",
+    3: "constant_voltage_charging",
+    4: "floating",
+    5: "equalizing",
+    6: "bms_communication_error",
+    7: "not_configured",
+    8: "capacity_calibration_1",
+    9: "capacity_calibration_2",
+    10: "standby_manual",
 }
 
 # Bit index -> alarm name. Register 30029 is a bit mask.
@@ -320,38 +322,47 @@ REACTIVE_SETPOINT_TYPES = {
 }
 
 BATTERY_LIMITATION_REASONS = {
-    0: "No limitation",
-    1: "Heat Sink Temperature",
-    2: "PT100 Temperature",
-    3: "Low Bus Voltage Protection",
-    4: "Battery Settings",
-    5: "BMS Communication",
-    6: "SOC Max Configured",
-    7: "SOC Min Configured",
-    8: "Maximum Battery Power",
-    9: "Modbus command",
-    10: "Digital Input 2",
-    11: "Digital Input 3",
-    12: "PV Charging scheduling",
-    13: "EMS Strategy",
+    0: "none",
+    1: "heat_sink_temperature",
+    2: "pt100_temperature",
+    3: "low_bus_voltage_protection",
+    4: "battery_settings",
+    5: "bms_communication",
+    6: "soc_max",
+    7: "soc_min",
+    8: "max_battery_power",
+    9: "modbus_command",
+    10: "digital_input_2",
+    11: "digital_input_3",
+    12: "pv_charging_scheduling",
+    13: "ems_strategy",
 }
 
 AP_REDUCTION_REASONS = {
-    0: "No limitation",
-    1: "Communication",
-    2: "PCB Temperature",
-    3: "Heat Sink Temperature",
-    4: "Pac vs Fac Algorithm",
-    5: "Soft Start",
-    6: "Charge Power Configured",
-    7: "PV Surplus injected to the Loads",
-    8: "Pac vs Vac Algorithm",
-    9: "Battery Power Limited",
-    10: "AC Grid Power Limited",
-    11: "Self-Consumption Mode",
-    12: "High Bus Voltage Protection",
-    13: "LVRT or HVRT Process",
-    14: "Nominal AC Current",
-    15: "Grid Consumption Protection",
-    16: "PV Surplus Injected to the Grid",
+    0: "none",
+    1: "communication",
+    2: "pcb_temperature",
+    3: "heat_sink_temperature",
+    4: "pac_vs_fac",
+    5: "soft_start",
+    6: "charge_power_configured",
+    7: "pv_surplus_to_loads",
+    8: "pac_vs_vac",
+    9: "battery_power_limited",
+    10: "grid_power_limited",
+    11: "self_consumption",
+    12: "high_bus_voltage_protection",
+    13: "lvrt_hvrt",
+    14: "nominal_ac_current",
+    15: "grid_consumption_protection",
+    16: "pv_surplus_to_grid",
+}
+
+# Data keys exposed as enum sensors -> the table with their possible states.
+ENUM_SENSORS = {
+    "status": INVERTER_STATUS,
+    "battery_status": BATTERY_STATUS,
+    "battery_charge_limitation_reason": BATTERY_LIMITATION_REASONS,
+    "battery_discharge_limitation_reason": BATTERY_LIMITATION_REASONS,
+    "ap_reduction_reason": AP_REDUCTION_REASONS,
 }

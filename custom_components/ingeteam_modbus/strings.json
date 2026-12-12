@@ -30,5 +30,96 @@
         }
       }
     }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "state": {
+          "stopped": "Inverter Stopped",
+          "starting": "Starting",
+          "off_grid": "Off-grid",
+          "on_grid": "On-grid",
+          "on_grid_standby_battery": "On-grid (Standby Battery)",
+          "waiting_grid": "Waiting to connect to Grid",
+          "critical_loads_bypassed": "Critical Loads Bypassed to Grid",
+          "emergency_charge_pv": "Emergency Charge from PV",
+          "emergency_charge_grid": "Emergency Charge from Grid",
+          "locked_waiting_reset": "Inverter Locked waiting for Reset",
+          "error": "Error Mode"
+        }
+      },
+      "battery_status": {
+        "state": {
+          "standby": "Standby",
+          "discharging": "Discharging",
+          "constant_current_charging": "Constant Current Charging",
+          "constant_voltage_charging": "Constant Voltage Charging",
+          "floating": "Floating",
+          "equalizing": "Equalizing",
+          "bms_communication_error": "Error Communication with BMS",
+          "not_configured": "No Configured",
+          "capacity_calibration_1": "Capacity Calibration (Step 1)",
+          "capacity_calibration_2": "Capacity Calibration (Step 2)",
+          "standby_manual": "Standby Manual"
+        }
+      },
+      "battery_charge_limitation_reason": {
+        "state": {
+          "none": "No limitation",
+          "heat_sink_temperature": "Heat Sink Temperature",
+          "pt100_temperature": "PT100 Temperature",
+          "low_bus_voltage_protection": "Low Bus Voltage Protection",
+          "battery_settings": "Battery Settings",
+          "bms_communication": "BMS Communication",
+          "soc_max": "SOC Max Configured",
+          "soc_min": "SOC Min Configured",
+          "max_battery_power": "Maximum Battery Power",
+          "modbus_command": "Modbus command",
+          "digital_input_2": "Digital Input 2",
+          "digital_input_3": "Digital Input 3",
+          "pv_charging_scheduling": "PV Charging scheduling",
+          "ems_strategy": "EMS Strategy"
+        }
+      },
+      "battery_discharge_limitation_reason": {
+        "state": {
+          "none": "No limitation",
+          "heat_sink_temperature": "Heat Sink Temperature",
+          "pt100_temperature": "PT100 Temperature",
+          "low_bus_voltage_protection": "Low Bus Voltage Protection",
+          "battery_settings": "Battery Settings",
+          "bms_communication": "BMS Communication",
+          "soc_max": "SOC Max Configured",
+          "soc_min": "SOC Min Configured",
+          "max_battery_power": "Maximum Battery Power",
+          "modbus_command": "Modbus command",
+          "digital_input_2": "Digital Input 2",
+          "digital_input_3": "Digital Input 3",
+          "pv_charging_scheduling": "PV Charging scheduling",
+          "ems_strategy": "EMS Strategy"
+        }
+      },
+      "ap_reduction_reason": {
+        "state": {
+          "none": "No limitation",
+          "communication": "Communication",
+          "pcb_temperature": "PCB Temperature",
+          "heat_sink_temperature": "Heat Sink Temperature",
+          "pac_vs_fac": "Pac vs Fac Algorithm",
+          "soft_start": "Soft Start",
+          "charge_power_configured": "Charge Power Configured",
+          "pv_surplus_to_loads": "PV Surplus injected to the Loads",
+          "pac_vs_vac": "Pac vs Vac Algorithm",
+          "battery_power_limited": "Battery Power Limited",
+          "grid_power_limited": "AC Grid Power Limited",
+          "self_consumption": "Self-Consumption Mode",
+          "high_bus_voltage_protection": "High Bus Voltage Protection",
+          "lvrt_hvrt": "LVRT or HVRT Process",
+          "nominal_ac_current": "Nominal AC Current",
+          "grid_consumption_protection": "Grid Consumption Protection",
+          "pv_surplus_to_grid": "PV Surplus Injected to the Grid"
+        }
+      }
+    }
   }
 }

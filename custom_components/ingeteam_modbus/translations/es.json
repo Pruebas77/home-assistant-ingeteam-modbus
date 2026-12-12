@@ -1,0 +1,125 @@
+{
+  "config": {
+    "title": "Ingeteam Modbus",
+    "step": {
+      "user": {
+        "title": "Configura la conexión Modbus con tu Ingeteam",
+        "data": {
+          "host": "Dirección IP de tu equipo Ingeteam",
+          "name": "Prefijo para los sensores de Ingeteam",
+          "port": "Puerto TCP del equipo Ingeteam",
+          "modbus_address": "Dirección Modbus"
+        }
+      }
+    },
+    "error": {
+      "already_configured": "El dispositivo ya está configurado",
+      "invalid_host": "Nombre de host o dirección IP no válidos",
+      "name_exists": "Otro equipo Ingeteam ya usa este nombre"
+    },
+    "abort": {
+      "already_configured": "El dispositivo ya está configurado"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opciones de Ingeteam Modbus",
+        "data": {
+          "modbus_address": "Dirección Modbus"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "state": {
+          "stopped": "Inversor parado",
+          "starting": "Arrancando",
+          "off_grid": "Aislado de la red",
+          "on_grid": "Conectado a red",
+          "on_grid_standby_battery": "Conectado a red (batería en espera)",
+          "waiting_grid": "Esperando para conectar a la red",
+          "critical_loads_bypassed": "Cargas críticas puenteadas a la red",
+          "emergency_charge_pv": "Carga de emergencia desde FV",
+          "emergency_charge_grid": "Carga de emergencia desde la red",
+          "locked_waiting_reset": "Inversor bloqueado a la espera de rearme",
+          "error": "Modo de error"
+        }
+      },
+      "battery_status": {
+        "state": {
+          "standby": "En espera",
+          "discharging": "Descargando",
+          "constant_current_charging": "Carga a corriente constante",
+          "constant_voltage_charging": "Carga a tensión constante",
+          "floating": "Flotación",
+          "equalizing": "Ecualizando",
+          "bms_communication_error": "Error de comunicación con el BMS",
+          "not_configured": "No configurada",
+          "capacity_calibration_1": "Calibración de capacidad (paso 1)",
+          "capacity_calibration_2": "Calibración de capacidad (paso 2)",
+          "standby_manual": "En espera (manual)"
+        }
+      },
+      "battery_charge_limitation_reason": {
+        "state": {
+          "none": "Sin limitación",
+          "heat_sink_temperature": "Temperatura del disipador",
+          "pt100_temperature": "Temperatura PT100",
+          "low_bus_voltage_protection": "Protección por baja tensión de bus",
+          "battery_settings": "Ajustes de la batería",
+          "bms_communication": "Comunicación con el BMS",
+          "soc_max": "SOC máximo configurado",
+          "soc_min": "SOC mínimo configurado",
+          "max_battery_power": "Potencia máxima de batería",
+          "modbus_command": "Orden Modbus",
+          "digital_input_2": "Entrada digital 2",
+          "digital_input_3": "Entrada digital 3",
+          "pv_charging_scheduling": "Programación de carga FV",
+          "ems_strategy": "Estrategia del EMS"
+        }
+      },
+      "battery_discharge_limitation_reason": {
+        "state": {
+          "none": "Sin limitación",
+          "heat_sink_temperature": "Temperatura del disipador",
+          "pt100_temperature": "Temperatura PT100",
+          "low_bus_voltage_protection": "Protección por baja tensión de bus",
+          "battery_settings": "Ajustes de la batería",
+          "bms_communication": "Comunicación con el BMS",
+          "soc_max": "SOC máximo configurado",
+          "soc_min": "SOC mínimo configurado",
+          "max_battery_power": "Potencia máxima de batería",
+          "modbus_command": "Orden Modbus",
+          "digital_input_2": "Entrada digital 2",
+          "digital_input_3": "Entrada digital 3",
+          "pv_charging_scheduling": "Programación de carga FV",
+          "ems_strategy": "Estrategia del EMS"
+        }
+      },
+      "ap_reduction_reason": {
+        "state": {
+          "none": "Sin limitación",
+          "communication": "Comunicación",
+          "pcb_temperature": "Temperatura de la placa",
+          "heat_sink_temperature": "Temperatura del disipador",
+          "pac_vs_fac": "Algoritmo Pac/Fac",
+          "soft_start": "Arranque suave",
+          "charge_power_configured": "Potencia de carga configurada",
+          "pv_surplus_to_loads": "Excedente FV inyectado a las cargas",
+          "pac_vs_vac": "Algoritmo Pac/Vac",
+          "battery_power_limited": "Potencia de batería limitada",
+          "grid_power_limited": "Potencia de red CA limitada",
+          "self_consumption": "Modo autoconsumo",
+          "high_bus_voltage_protection": "Protección por alta tensión de bus",
+          "lvrt_hvrt": "Proceso LVRT o HVRT",
+          "nominal_ac_current": "Corriente nominal CA",
+          "grid_consumption_protection": "Protección de consumo de red",
+          "pv_surplus_to_grid": "Excedente FV inyectado a la red"
+        }
+      }
+    }
+  }
+}

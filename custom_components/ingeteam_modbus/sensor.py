@@ -39,6 +39,7 @@ from .const import (
     DISPLAY_PRECISION_BY_UNIT,
     BATTERY_SENSOR_TYPES,
     DOMAIN,
+    ENUM_SENSORS,
     INVERTER_SENSOR_TYPES,
     INVERTER_STATUS_TYPES,
     METER_SENSOR_TYPES,
@@ -228,6 +229,11 @@ class IngeteamSensor(SensorEntity):
         )
         if key in DIAGNOSTIC_KEYS:
             self._attr_entity_category = EntityCategory.DIAGNOSTIC
+        if key in ENUM_SENSORS:
+            self._attr_device_class = SensorDeviceClass.ENUM
+            self._attr_options = list(ENUM_SENSORS[key].values())
+            # Only used for the state translations: the name set above wins.
+            self._attr_translation_key = key
 
     @staticmethod
     def _state_class_for(key, device_class):
@@ -263,3 +269,10 @@ class IngeteamSensor(SensorEntity):
     def native_value(self):
         """Return the value of the sensor."""
         return self._hub.data.get(self._key)
+
+    @property
+    def extra_state_attributes(self):
+        """Return the raw register value behind an enum state."""
+        if self._key not in ENUM_SENSORS:
+            return None
+        return {"code": self._hub.data.get(f"{self._key}_code")}

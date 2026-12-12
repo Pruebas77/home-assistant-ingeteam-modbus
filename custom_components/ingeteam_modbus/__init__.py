@@ -395,7 +395,8 @@ class IngeteamModbusHub:
         battery_power = self._decode_signed(at(19))
 
         return {
-            "status": INVERTER_STATUS.get(status_code, f"Unknown ({status_code})"),
+            "status_code": status_code,
+            "status": INVERTER_STATUS.get(status_code),
             "waiting_time": at(16),
             "battery_voltage": at(17) / 10.0,
             "battery_current": self._decode_signed(at(18)) / 100.0,
@@ -409,15 +410,13 @@ class IngeteamModbusHub:
             "battery_discharging_voltage": at(23) / 10.0,
             "battery_charging_current_max": at(24) / 100.0,
             "battery_discharging_current_max": at(25) / 100.0,
-            "battery_status": BATTERY_STATUS.get(
-                batt_status_code, f"Unknown ({batt_status_code})"
-            ),
+            "battery_status_code": batt_status_code,
+            "battery_status": BATTERY_STATUS.get(batt_status_code),
             "battery_temp": self._decode_signed(at(27)) / 10.0,
             "battery_bms_alarm": at(28),
             "battery_bms_alarms": self._decode_bms_alarms(at(28)),
-            "battery_discharge_limitation_reason": BATTERY_LIMITATION_REASONS.get(
-                batt_limit_code, f"Unknown ({batt_limit_code})"
-            ),
+            "battery_discharge_limitation_reason_code": batt_limit_code,
+            "battery_discharge_limitation_reason": BATTERY_LIMITATION_REASONS.get(batt_limit_code),
             "battery_voltage_internal": at(30) / 10.0,
             "pv1_voltage": at(31),
             "pv1_current": at(32) / 100.0,
@@ -444,9 +443,8 @@ class IngeteamModbusHub:
             "reactive_power": reactive_power,
             "power_factor": self._signed_cos(at(39), reactive_power),
             "ap_reduction_ratio": at(40) / 10.0,
-            "ap_reduction_reason": AP_REDUCTION_REASONS.get(
-                ap_reason_code, f"Unknown ({ap_reason_code})"
-            ),
+            "ap_reduction_reason_code": ap_reason_code,
+            "ap_reduction_reason": AP_REDUCTION_REASONS.get(ap_reason_code),
             "reactive_setpoint_type": REACTIVE_SETPOINT_TYPES.get(
                 setpoint_code, f"Unknown ({setpoint_code})"
             ),
@@ -509,9 +507,8 @@ class IngeteamModbusHub:
             "battery_bms_errors": self._hex16(at(74)),
             "battery_bms_faults": self._hex16(at(75)),
             "battery_bms_protections": self._hex16(at(76)),
-            "battery_charge_limitation_reason": BATTERY_LIMITATION_REASONS.get(
-                batt_charge_limit_code, f"Unknown ({batt_charge_limit_code})"
-            ),
+            "battery_charge_limitation_reason_code": batt_charge_limit_code,
+            "battery_charge_limitation_reason": BATTERY_LIMITATION_REASONS.get(batt_charge_limit_code),
             "total_loads_power": at(78),
             "external_pv_power": at(79),
             "ev_power": self._decode_signed(at(80)),
