@@ -65,7 +65,7 @@ UNIT_MAP: dict[str, tuple[Optional[str], Optional[SensorDeviceClass]]] = {
 async def async_setup_entry(hass, entry, async_add_entities):
     """Set up the Ingeteam sensors from a config entry."""
     hub_name = entry.data[CONF_NAME]
-    hub = hass.data[DOMAIN][hub_name]["hub"]
+    hub = entry.runtime_data
 
     device_info = {
         "identifiers": {(DOMAIN, hub_name)},

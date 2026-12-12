@@ -38,6 +38,8 @@ _LOGGER = logging.getLogger(__name__)
 
 PLATFORMS = ["sensor"]
 
+type IngeteamConfigEntry = ConfigEntry[IngeteamModbusHub]
+
 # How long a block waits for the socket to be free before giving up on this
 # tick. Three blocks share the 5 s cadence one second apart, so a read that
 # outlives its slot must be skipped rather than queued.
@@ -49,13 +51,7 @@ def _option(entry: ConfigEntry, key: str, default: Any) -> Any:
     return entry.options.get(key, entry.data.get(key, default))
 
 
-async def async_setup(hass: HomeAssistant, config) -> bool:
-    """Set up the Ingeteam modbus component."""
-    hass.data.setdefault(DOMAIN, {})
-    return True
-
-
-async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+async def async_setup_entry(hass: HomeAssistant, entry: IngeteamConfigEntry) -> bool:
     """Set up an Ingeteam modbus hub from a config entry."""
     host = entry.data[CONF_HOST]
     name = entry.data[CONF_NAME]
@@ -77,29 +73,23 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         await hass.async_add_executor_job(hub.close)
         raise ConfigEntryNotReady(f"Could not read from {host}:{port}")
 
-    hass.data.setdefault(DOMAIN, {})
-    hass.data[DOMAIN][name] = {"hub": hub, "entry_id": entry.entry_id}
+    entry.runtime_data = hub
     entry.async_on_unload(entry.add_update_listener(async_reload_entry))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 
 
-async def async_reload_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+async def async_reload_entry(hass: HomeAssistant, entry: IngeteamConfigEntry) -> None:
     """Reload the entry when its options change."""
     await hass.config_entries.async_reload(entry.entry_id)
 
 
-async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+async def async_unload_entry(hass: HomeAssistant, entry: IngeteamConfigEntry) -> bool:
     """Unload an Ingeteam modbus entry."""
     if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
         return False
 
-    name = entry.data[CONF_NAME]
-    stored = hass.data.get(DOMAIN, {}).get(name)
-    # Another entry may have taken over this name already.
-    if stored is not None and stored.get("entry_id") == entry.entry_id:
-        await stored["hub"].async_shutdown()
-        hass.data[DOMAIN].pop(name)
+    await entry.runtime_data.async_shutdown()
     return True
 
 
