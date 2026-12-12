@@ -64,8 +64,8 @@ MODBUS_BLOCKS: tuple[ModbusBlock, ...] = (
 
 # Sensor tables. Every row is
 #   [friendly name, data key, unit code, icon]
-# and, optionally, a fifth element with the slug of the power sensor that has to
-# be integrated to obtain this (energy) sensor.
+# and, optionally, a fifth element with the data key of the power sensor that has
+# to be integrated to obtain this (energy) sensor.
 #
 # The unit code is translated into a real Home Assistant unit plus a device
 # class by UNIT_MAP in sensor.py.
@@ -90,13 +90,13 @@ INVERTER_SENSOR_TYPES = {
     "CL_Current": ["Critical Loads Current", "cl_current", "A", "mdi:current-ac"],
     "CL_Freq": ["Critical Loads Frequency", "cl_freq", "Hz", None],
     "CL_Active_Power": ["Critical Loads Active Power", "cl_active_power", "W", None],
-    "CL_Active_Energy": ["Critical Loads Active Energy", "cl_active_energy", "kWh", None, "critical_loads_active_power"],
+    "CL_Active_Energy": ["Critical Loads Active Energy", "cl_active_energy", "kWh", None, "cl_active_power"],
     "CL_Reactive_Power": ["Critical Loads Reactive Power", "cl_reactive_power", "Var", None],
     "IM_Voltage": ["Internal Meter Voltage", "im_voltage", "V", None],
     "IM_Current": ["Internal Meter Current", "im_current", "A", "mdi:current-ac"],
     "IM_Freq": ["Internal Meter Frequency", "im_freq", "Hz", None],
     "IM_Active_Power": ["Internal Active Power", "im_active_power", "W", None],
-    "IM_Active_Energy": ["Internal Active Energy", "im_active_energy", "kWh", None, "internal_active_power"],
+    "IM_Active_Energy": ["Internal Active Energy", "im_active_energy", "kWh", None, "im_active_power"],
     "IM_Reactive_Power": ["Internal Reactive Power", "im_reactive_power", "Var", None],
     "IM_Power_Factor": ["Internal Power Factor Cosφ", "im_power_factor", None, None],
     "DC_Bus_Voltage": ["DC Bus Voltage", "dc_bus_voltage", "V", None],
@@ -116,9 +116,9 @@ METER_SENSOR_TYPES = {
     "EM_Frequency": ["External Meter AC Frequency", "em_freq", "Hz", None],
     "EM_Grid_Power": ["External Meter AC Grid Power", "grid_power", "W", "mdi:transmission-tower"],
     "EM_Active_Power": ["External Meter AC Active Power", "em_active_power", "W", None],
-    "EM_Active_Energy": ["External Meter AC Active Energy", "em_active_energy", "kWh", None, "external_meter_ac_active_power"],
+    "EM_Active_Energy": ["External Meter AC Active Energy", "em_active_energy", "kWh", None, "em_active_power"],
     "EM_Active_Power_Returned": ["External Meter AC Active Power Returned", "em_active_power_returned", "W", None],
-    "EM_Active_Energy_Returned": ["External Meter AC Active Energy Returned", "em_active_energy_returned", "kWh", None, "external_meter_ac_active_power_returned"],
+    "EM_Active_Energy_Returned": ["External Meter AC Active Energy Returned", "em_active_energy_returned", "kWh", None, "em_active_power_returned"],
     "EM_Reactive_Power": ["External Meter AC Reactive Power", "em_reactive_power", "Var", None],
 }
 
@@ -132,7 +132,7 @@ PV_FIELD_SENSOR_TYPES = {
     "PV2_Power": ["PV2 Power", "pv2_power", "W", None],
     "PV2_Energy": ["PV2 Energy", "pv2_energy", "kWh", None, "pv2_power"],
     "PV_External_Power": ["PV External Power", "external_pv_power", "W", None],
-    "PV_External_Energy": ["PV External Energy", "external_pv_energy", "kWh", None, "pv_external_power"],
+    "PV_External_Energy": ["PV External Energy", "external_pv_energy", "kWh", None, "external_pv_power"],
     "PV_Internal_Total_Power": ["PV Internal Total Power", "pv_internal_total_power", "W", None],
     "PV_Internal_Total_Energy": ["PV Internal Total Energy", "pv_internal_total_energy", "kWh", None, "pv_internal_total_power"],
     "PV_Total_Power": ["PV Total Power", "pv_total_power", "W", None],

@@ -24,7 +24,9 @@ from homeassistant.const import (
     UnitOfTime,
 )
 from homeassistant.core import callback
-from homeassistant.util import slugify
+from homeassistant.helpers import entity_platform
+from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.event import async_track_entity_registry_updated_event
 
 from .const import (
     ATTR_MANUFACTURER,
@@ -73,55 +75,72 @@ async def async_setup_entry(hass, entry, async_add_entities):
         "manufacturer": ATTR_MANUFACTURER,
     }
 
-    # Entity ids are built by Home Assistant from the slugified friendly name,
-    # so the source entity of an integration sensor has to be slugified too.
-    hub_slug = slugify(hub_name)
-
-    def build(sensor_types):
-        """Create the entities described by one of the const.py tables.
-
-        A table row is [friendly name, data key, unit code, icon] and, when it
-        has a fifth element, the slug of the power sensor whose value has to be
-        integrated to obtain this (energy) sensor.
-        """
-        built = []
-        for sensor_info in sensor_types.values():
-            if len(sensor_info) > 4:
-                built.append(
-                    CalculatedEnergySensor(
-                        hub,
-                        name=f"{hub_name} {sensor_info[0]}",
-                        source_entity=f"sensor.{hub_slug}_{slugify(sensor_info[4])}",
-                        unique_id=f"{hub_name}_{sensor_info[1]}",
-                        device_info=device_info,
-                        icon=sensor_info[3],
-                    )
-                )
-            else:
-                built.append(
-                    IngeteamSensor(
-                        hub_name,
-                        hub,
-                        device_info,
-                        sensor_info[0],
-                        sensor_info[1],
-                        sensor_info[2],
-                        sensor_info[3],
-                    )
-                )
-        return built
-
     # Every table is built unconditionally: the register blocks are fixed, so
     # the data is read anyway and hiding the entities would gain nothing.
-    entities = []
-    entities += build(INVERTER_STATUS_TYPES)
-    entities += build(INVERTER_SENSOR_TYPES)
-    entities += build(PV_FIELD_SENSOR_TYPES)
-    entities += build(METER_SENSOR_TYPES)
-    entities += build(BATTERY_SENSOR_TYPES)
+    sensors = []
+    energy_rows = []
+    for table in (
+        INVERTER_STATUS_TYPES,
+        INVERTER_SENSOR_TYPES,
+        PV_FIELD_SENSOR_TYPES,
+        METER_SENSOR_TYPES,
+        BATTERY_SENSOR_TYPES,
+    ):
+        # A table row is [friendly name, data key, unit code, icon] and, when it
+        # has a fifth element, the data key of the power sensor whose value has
+        # to be integrated to obtain this (energy) sensor.
+        for row in table.values():
+            if len(row) > 4:
+                energy_rows.append(row)
+            else:
+                sensors.append(
+                    IngeteamSensor(
+                        hub_name, hub, device_info, row[0], row[1], row[2], row[3]
+                    )
+                )
 
-    async_add_entities(entities)
-    return True
+    # The power sensors have to be in the entity registry before the energy
+    # sensors can ask for their entity ids, so this addition is awaited.
+    await entity_platform.async_get_current_platform().async_add_entities(sensors)
+
+    registry = er.async_get(hass)
+    energy_sensors = []
+    source_ids = set()
+    for name, key, _unit, icon, source_key in energy_rows:
+        source_entity = registry.async_get_entity_id(
+            "sensor", DOMAIN, f"{hub_name}_{source_key}"
+        )
+        if source_entity is None:
+            _LOGGER.warning(
+                "Cannot create %s: its source sensor %s is not registered",
+                name,
+                source_key,
+            )
+            continue
+        source_ids.add(source_entity)
+        energy_sensors.append(
+            CalculatedEnergySensor(
+                hub,
+                name=f"{hub_name} {name}",
+                source_entity=source_entity,
+                unique_id=f"{hub_name}_{key}",
+                device_info=device_info,
+                icon=icon,
+            )
+        )
+    async_add_entities(energy_sensors)
+
+    @callback
+    def _source_registry_updated(event) -> None:
+        """Reload when a source is renamed, to integrate the new entity id."""
+        if event.data["action"] == "update" and "old_entity_id" in event.data:
+            hass.config_entries.async_schedule_reload(entry.entry_id)
+
+    entry.async_on_unload(
+        async_track_entity_registry_updated_event(
+            hass, source_ids, _source_registry_updated
+        )
+    )
 
 
 class CalculatedEnergySensor(IntegrationSensor):
